@@ -161,6 +161,30 @@ class Score:#追加機能1：スコア表示
         self.txt = self.fonto.render(f"Score: {self.score}", True, (0,0,255))
         screen.blit(self.txt,self.rct.center)
 
+class Explosion:#追加機能3にてExplosionクラス
+    """
+    爆発エフェクトに関するクラス
+    """
+    def __init__(self, obj: Bomb):
+        """
+        爆発画像Surfaceのリストと表示時間を設定する
+        引数 obj：爆発する爆弾（Bombインスタンス）
+        """
+        img = pg.image.load("fig/explosion.gif")
+        self.imgs = [img, pg.transform.flip(img, True, True)]
+        self.rct = img.get_rect()
+        self.rct.center = obj.rct.center
+        self.life = 50
+
+    def update(self, screen: pg.Surface):
+        """
+        爆発経過時間を減算し，交互に画像を切り替えて描画する
+        引数 screen：画面Surface
+        """
+        self.life -= 1
+        if self.life > 0:
+            screen.blit(self.imgs[self.life // 5 % 2], self.rct)
+
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
@@ -170,6 +194,7 @@ def main():
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]#ーーー練習5で変えた部分
     # beam = None  # ゲーム初期化時にはビームは存在しないーーー練習１で変えた部分
     beams: list[Beam] = []#追加機能2にて初期化部分
+    exps: list[Explosion] = []#追加機能3にてExplosionオブジェクトのリストを作成
     clock = pg.time.Clock()
     tmr = 0
 
@@ -201,13 +226,16 @@ def main():
                     if beam is not None:
                         if beam.rct.colliderect(bomb.rct):
                             beams[j] = None#追加機能2にてビームリストへの処理
+                            exps.append(Explosion(bomb))#追加機能3にて
                             bombs[i] = None
                             bird.change_img(6, screen)#ーーー練習３で加えた部分
                             score.score += 1#追加機能１にてスコア加算
                             pg.display.update()#ーーー練習３で加えた部分
                             break
 
-                        
+        exps = [exp for exp in exps if exp.life > 0]#
+        for exp in exps:#追加機能3にて絞り込み
+            exp.update(screen)               
         beams = [beam for beam in beams if beam is not None and check_bound(beam.rct) == (True, True)]
         for beam in beams:
             beam.update(screen)
