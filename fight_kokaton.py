@@ -139,6 +139,27 @@ class Bomb:
         self.rct.move_ip(self.vx, self.vy)
         screen.blit(self.img, self.rct)
 
+class Score:
+    """
+    打ち落とした爆弾の数を表示するスコアクラス
+    """
+    def __init__(self):
+        """
+        スコア表示用のフォントと初期スコアを設定する
+        """
+        self.fonto=pg.font.Font(None,50)
+        self.score=0
+        self.txt=self.fonto.render(f"Score:{self.score}",True,(0,0,255))
+        self.rct=self.txt.get_rect()
+        self.rct.center=(100,HEIGHT-50)
+
+    def update(self,screen:pg.Surface):
+        """
+        現在のスコアを描画する
+        引数 screen：画面Surface
+        """
+        self.txt = self.fonto.render(f"Score: {self.score}", True, (0,0,255))
+        screen.blit(self.txt,self.rct.center)
 
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
@@ -150,6 +171,9 @@ def main():
     beam = None  # ゲーム初期化時にはビームは存在しないーーー練習１で変えた部分
     clock = pg.time.Clock()
     tmr = 0
+
+    score=Score()
+
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT:
@@ -177,6 +201,7 @@ def main():
                         beam = None
                         bombs[i] = None
                         bird.change_img(6, screen)#ーーー練習３で加えた部分
+                        score.score += 1
                         pg.display.update()#ーーー練習３で加えた部分
         
         
@@ -191,6 +216,7 @@ def main():
             beam.update(screen)  #ーーー練習１で変えた部分 
         # if bomb is not None:#ーーー練習2で加えた部分
             # bomb.update(screen)#ーーー練習２で変えた部分
+        score.update(screen)
         pg.display.update()
         tmr += 1
         clock.tick(50)
