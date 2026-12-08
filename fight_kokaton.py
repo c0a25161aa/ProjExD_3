@@ -169,6 +169,9 @@ def main():
             if bird.rct.colliderect(bomb.rct):
                 # ゲームオーバー時に，こうかとん画像を切り替え，1秒間表示させる
                 bird.change_img(8, screen)
+                fonto = pg.font.Font(None, 80)#ーーー練習4で加えた部分
+                txt = fonto.render("Game Over", True, (255, 0, 0))#ーーー練習4で加えた部分
+                screen.blit(txt, [WIDTH//2-150, HEIGHT//2])#ーーー練習4で加えた部分
                 pg.display.update()
                 time.sleep(1)
                 return
