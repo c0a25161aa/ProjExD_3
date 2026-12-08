@@ -84,6 +84,8 @@ class Bird:
         screen.blit(self.img, self.rct)
 
 
+
+
 class Beam:# ビームクラス:
     # """
     # こうかとんが放つビームに関するクラス
