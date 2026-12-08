@@ -139,7 +139,7 @@ class Bomb:
         self.rct.move_ip(self.vx, self.vy)
         screen.blit(self.img, self.rct)
 
-class Score:
+class Score:#追加機能1：スコア表示
     """
     打ち落とした爆弾の数を表示するスコアクラス
     """
@@ -168,7 +168,8 @@ def main():
     bird = Bird((300, 200))
     bomb = Bomb((255, 0, 0), 10)
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]#ーーー練習5で変えた部分
-    beam = None  # ゲーム初期化時にはビームは存在しないーーー練習１で変えた部分
+    # beam = None  # ゲーム初期化時にはビームは存在しないーーー練習１で変えた部分
+    beams: list[Beam] = []#追加機能2にて初期化部分
     clock = pg.time.Clock()
     tmr = 0
 
@@ -180,7 +181,7 @@ def main():
                 return
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:#ーーー以下のif文は練習１で変えた部分
                 # スペースキー押下でBeamクラスのインスタンス生成
-                beam = Beam(bird)            
+                beams.append(Beam(bird)) #追加機能2にてBeamオブジェクトの追加           
         screen.blit(bg_img, [0, 0])
         for bomb in bombs:#ーーー練習5で加えた部分
             if bomb is not None:
@@ -195,16 +196,21 @@ def main():
                     return
                 
         for i,bomb in enumerate(bombs):#ーーー練習5で加えた部分
-            if bomb is not None:#ーーー以下のif文二つは練習2で加えた部分
-                if beam is not None:
-                    if beam.rct.colliderect(bomb.rct):
-                        beam = None
-                        bombs[i] = None
-                        bird.change_img(6, screen)#ーーー練習３で加えた部分
-                        score.score += 1
-                        pg.display.update()#ーーー練習３で加えた部分
-        
-        
+            for j,beam in enumerate(beams):#追加機能2にてビームリストのぶんのfor文
+                if bomb is not None:#ーーー以下のif文二つは練習2で加えた部分
+                    if beam is not None:
+                        if beam.rct.colliderect(bomb.rct):
+                            beams[j] = None#追加機能2にてビームリストへの処理
+                            bombs[i] = None
+                            bird.change_img(6, screen)#ーーー練習３で加えた部分
+                            score.score += 1#追加機能１にてスコア加算
+                            pg.display.update()#ーーー練習３で加えた部分
+                            break
+
+                        
+        beams = [beam for beam in beams if beam is not None and check_bound(beam.rct) == (True, True)]
+        for beam in beams:
+            beam.update(screen)
         bombs=[bomb for bomb in bombs if bomb is not None]#ーーー練習5で加えた部分
         
         for bomb in bombs:#ーーー練習5で加えた部分
@@ -212,11 +218,11 @@ def main():
         
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
-        if beam is not None:#ーーー練習１で加えた部分
-            beam.update(screen)  #ーーー練習１で変えた部分 
+        # if beam is not None:#ーーー練習１で加えた部分
+            # beam.update(screen)  #ーーー練習１で変えた部分 
         # if bomb is not None:#ーーー練習2で加えた部分
             # bomb.update(screen)#ーーー練習２で変えた部分
-        score.update(screen)
+        score.update(screen)#追加機能１にてスコア表示
         pg.display.update()
         tmr += 1
         clock.tick(50)
