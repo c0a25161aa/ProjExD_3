@@ -172,7 +172,7 @@ def main():
                 if beam is not None:
                     if beam.rct.colliderect(bomb.rct):
                         beam = None
-                        bomb = None
+                        bombs[i] = None
                         bird.change_img(6, screen)#ーーー練習３で加えた部分
                         pg.display.update()#ーーー練習３で加えた部分
         
