@@ -163,6 +163,8 @@ def main():
                         if beam.rct.colliderect(bomb.rct):
                             beam = None
                             bomb = None
+                            bird.change_img(6, screen)#ーーー練習３で加えた部分
+                            pg.display.update()#ーーー練習３で加えた部分
         if bomb is not None:
             if bird.rct.colliderect(bomb.rct):
                 # ゲームオーバー時に，こうかとん画像を切り替え，1秒間表示させる
